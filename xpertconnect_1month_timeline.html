@@ -1,0 +1,252 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.root { padding: 1.5rem 0; }
+.week-block { margin-bottom: 1.5rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.week-header { display: flex; align-items: center; gap: 12px; padding: 0.9rem 1.25rem; cursor: pointer; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); user-select: none; }
+.week-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+.week-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.week-focus { font-size: 12px; color: var(--color-text-secondary); }
+.chevron { font-size: 16px; color: var(--color-text-secondary); transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+.week-body { padding: 1rem 1.25rem; display: none; }
+.week-body.open { display: block; }
+.tasks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.task { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+.task-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.task-content { flex: 1; }
+.task-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.task-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.5; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 400; }
+.deliverable { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: var(--border-radius-md); background: var(--color-background-info); border: 0.5px solid var(--color-border-info); }
+.deliverable-label { font-size: 11px; font-weight: 500; color: var(--color-text-info); white-space: nowrap; margin-top: 1px; }
+.deliverable-text { font-size: 12px; color: var(--color-text-info); line-height: 1.5; }
+.section-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+
+.w1 .week-badge { background: #EEEDFE; color: #3C3489; }
+.w1 .task-dot { background: #7F77DD; }
+.w1 .tag { background: #EEEDFE; color: #534AB7; }
+.w2 .week-badge { background: #E1F5EE; color: #085041; }
+.w2 .task-dot { background: #1D9E75; }
+.w2 .tag { background: #E1F5EE; color: #0F6E56; }
+.w3 .week-badge { background: #FAEEDA; color: #633806; }
+.w3 .task-dot { background: #BA7517; }
+.w3 .tag { background: #FAEEDA; color: #854F0B; }
+.w4 .week-badge { background: #FAECE7; color: #712B13; }
+.w4 .task-dot { background: #D85A30; }
+.w4 .tag { background: #FAECE7; color: #993C1D; }
+
+@media (prefers-color-scheme: dark) {
+  .w1 .week-badge { background: #26215C; color: #CECBF6; }
+  .w1 .tag { background: #26215C; color: #AFA9EC; }
+  .w2 .week-badge { background: #04342C; color: #9FE1CB; }
+  .w2 .tag { background: #04342C; color: #5DCAA5; }
+  .w3 .week-badge { background: #412402; color: #FAC775; }
+  .w3 .tag { background: #412402; color: #EF9F27; }
+  .w4 .week-badge { background: #4A1B0C; color: #F5C4B3; }
+  .w4 .tag { background: #4A1B0C; color: #F0997B; }
+}
+</style>
+
+<h2 class="sr-only">XpertConnect AI search — 4-week implementation timeline</h2>
+
+<div class="root">
+
+<div class="week-block w1">
+  <div class="week-header" onclick="toggle(this)">
+    <span class="week-badge">Week 1</span>
+    <span class="week-title">Foundation & data layer</span>
+    <span class="week-focus">NeonDB schema, embeddings pipeline</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="week-body">
+    <p class="section-label">Tasks</p>
+    <div class="tasks">
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">NeonDB schema setup</div>
+          <div class="task-desc">Create <code>experts</code> table with pgvector extension. Add <code>embedding vector(1536)</code> column, <code>cert_reqd bool</code>, rate, location, skills[], seniority, availability. Set up HNSW index for fast ANN search.</div>
+          <div class="tags"><span class="tag">PostgreSQL</span><span class="tag">pgvector</span><span class="tag">NeonDB</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Embedding pipeline (Step 2 query rewrite)</div>
+          <div class="task-desc">Script to embed expert profiles using OpenAI <code>text-embedding-3-small</code>. Concatenate role + skills + bio into a structured embedding string. Upsert into NeonDB in batches.</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenAI API</span><span class="tag">batch upsert</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Seed data + sanity checks</div>
+          <div class="task-desc">Create 20–50 realistic mock expert rows. Run a cosine similarity query manually in Neon console to verify the index is working. Confirm filter columns are indexed (GIN on skills[]).</div>
+          <div class="tags"><span class="tag">SQL</span><span class="tag">GIN index</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="deliverable">
+      <span class="deliverable-label">Deliverable</span>
+      <span class="deliverable-text">Working NeonDB with pgvector. Can run a raw SQL vector similarity query with metadata filters and return ranked expert rows.</span>
+    </div>
+  </div>
+</div>
+
+<div class="week-block w2">
+  <div class="week-header" onclick="toggle(this)">
+    <span class="week-badge">Week 2</span>
+    <span class="week-title">LangChain pipeline — Steps 1–4</span>
+    <span class="week-focus">Intent parsing, filter gen, guardrail, vector search</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="week-body">
+    <p class="section-label">Tasks</p>
+    <div class="tasks">
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 1 — Intent parser chain</div>
+          <div class="task-desc">LLM chain with structured output (Pydantic model): extract <code>role</code>, <code>skills[]</code>, <code>domain</code>, <code>certs_required: bool</code>, <code>seniority</code>, <code>location</code>, <code>max_rate</code>. Use few-shot examples to handle ambiguous queries.</div>
+          <div class="tags"><span class="tag">LangChain</span><span class="tag">Pydantic</span><span class="tag">structured output</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 2 — Parallel filter + query rewrite</div>
+          <div class="task-desc">Use <code>RunnableParallel</code>: one branch builds SQL WHERE filters from intent, the other rewrites the query into a dense semantic string for embedding. Both run simultaneously.</div>
+          <div class="tags"><span class="tag">RunnableParallel</span><span class="tag">LangChain LCEL</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 3 — Filter validation guardrail</div>
+          <div class="task-desc">Pydantic schema validator on the generated filter dict. Reject or null-out fields that don't match allowed enums (e.g. invalid location format, rate out of range). Log guardrail hits for observability.</div>
+          <div class="tags"><span class="tag">Pydantic</span><span class="tag">validation</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 4 — Vector search retriever</div>
+          <div class="task-desc">Custom LangChain retriever that embeds the rewritten query, runs <code>SELECT ... ORDER BY embedding <=> $1 LIMIT k</code> with dynamic WHERE clause from validated filters. Return top-k candidates as dicts.</div>
+          <div class="tags"><span class="tag">NeonDB</span><span class="tag">pgvector</span><span class="tag">custom retriever</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="deliverable">
+      <span class="deliverable-label">Deliverable</span>
+      <span class="deliverable-text">End-to-end pipeline: natural language query → parsed intent → validated filters → top-k candidates from Neon. Testable via CLI or Jupyter notebook.</span>
+    </div>
+  </div>
+</div>
+
+<div class="week-block w3">
+  <div class="week-header" onclick="toggle(this)">
+    <span class="week-badge">Week 3</span>
+    <span class="week-title">Profile enrichment & LLM re-ranking — Steps 5–7</span>
+    <span class="week-focus">Parallel enrichment, merge, scoring</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="week-body">
+    <p class="section-label">Tasks</p>
+    <div class="tasks">
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 5 — Profile enrichment (RunnableParallel per candidate)</div>
+          <div class="task-desc">For each candidate, run three parallel fetches: LinkedIn/GitHub profile links (from DB), certificates (Coursera, AWS stored in a <code>certs</code> table), and extended data (past projects, endorsements, response rate). Use <code>asyncio.gather</code> or LangChain parallel runnables.</div>
+          <div class="tags"><span class="tag">asyncio</span><span class="tag">RunnableParallel</span><span class="tag">NeonDB joins</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 6 — Candidate pack merge</div>
+          <div class="task-desc">Merge enriched data into a flat candidate pack dict per expert: certs + profile links + endorsements + availability. Normalize field presence (handle missing data gracefully with defaults).</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">data merging</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 7 — LLM re-ranker</div>
+          <div class="task-desc">Prompt the LLM with the original query + all candidate packs. Score each on: skill fit, cert match, profile depth, recency, availability. Return a ranked list with scores (0–100) and a short "why matched" string per candidate. Use <code>gpt-4o-mini</code> for cost efficiency at this step.</div>
+          <div class="tags"><span class="tag">LLM re-ranking</span><span class="tag">structured output</span><span class="tag">gpt-4o-mini</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="deliverable">
+      <span class="deliverable-label">Deliverable</span>
+      <span class="deliverable-text">Full pipeline through re-ranking. Query → enriched, scored, ranked candidate pack with "why matched" per expert. Latency profiled per step.</span>
+    </div>
+  </div>
+</div>
+
+<div class="week-block w4">
+  <div class="week-header" onclick="toggle(this)">
+    <span class="week-badge">Week 4</span>
+    <span class="week-title">API, testing & polish — Step 8 + infra</span>
+    <span class="week-focus">FastAPI, eval harness, edge cases</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="week-body">
+    <p class="section-label">Tasks</p>
+    <div class="tasks">
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Step 8 — FastAPI endpoint</div>
+          <div class="task-desc">Wrap the full pipeline in a <code>POST /search</code> FastAPI route. Accept <code>{"query": "..."}</code>, return ranked results with score + why_matched. Add request validation, error handling, and a <code>GET /health</code> check.</div>
+          <div class="tags"><span class="tag">FastAPI</span><span class="tag">Pydantic</span><span class="tag">REST</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Eval harness — 15–20 test queries</div>
+          <div class="task-desc">Write a test suite with real-world queries covering: vague queries, cert-required vs not, location filtering, rate filtering, multi-skill queries. Assert top-3 results are plausible. Track NDCG or MRR if you have labeled expected results.</div>
+          <div class="tags"><span class="tag">pytest</span><span class="tag">eval metrics</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Latency + cost optimization</div>
+          <div class="task-desc">Profile each step. Cache embeddings for repeated queries (Redis or in-memory). Limit re-ranking to top 10 candidates, not all k. Add <code>LangSmith</code> tracing for observability of the full chain.</div>
+          <div class="tags"><span class="tag">LangSmith</span><span class="tag">caching</span><span class="tag">profiling</span></div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-dot"></div>
+        <div class="task-content">
+          <div class="task-name">Edge cases + guardrail hardening</div>
+          <div class="task-desc">Handle: empty results (fallback messaging), guardrail filter nullification (graceful degradation to unfiltered search), LLM re-ranker timeout (return vector results as fallback), and malformed queries.</div>
+          <div class="tags"><span class="tag">error handling</span><span class="tag">fallback logic</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="deliverable">
+      <span class="deliverable-label">Deliverable</span>
+      <span class="deliverable-text">Production-ready FastAPI service, fully tested with eval harness, LangSmith tracing active, latency under 3s p95 for typical queries.</span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+document.querySelector('.w1 .week-header').click();
+</script>
